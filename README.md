@@ -76,8 +76,15 @@ A rebuilt cluster loads the same age key, so no secret is re-encrypted.
 **Promote a new image.** In a pull request, change `newTag` in `applications/formula-insights/overlays/local/kustomization.yaml` to the full commit SHA of a published image, and paste the output of:
 
 ```bash
-gh attestation verify oci://ghcr.io/fabriciolelis/formula-insights-api:<commit-sha> --owner fabriciolelis
+gh attestation verify oci://ghcr.io/fabriciolelis/formula-insights-api:<commit-sha> --owner fabriciolelis --format json \
+  | jq -er '.[].verificationResult
+      | "predicate: \(.statement.predicateType)",
+        "image:     \(.statement.subject[0].name)@sha256:\(.statement.subject[0].digest.sha256)",
+        "signer:    \(.signature.certificate.buildSignerURI)",
+        "commit:    \(.signature.certificate.sourceRepositoryDigest)"'
 ```
+
+It prints the provenance type, the image digest, the workflow that signed it and the commit it was built from, in a terminal or not; without `--format json`, gh prints nothing when its output is not a terminal. With no valid attestation, gh prints the error and the command exits non-zero.
 
 After the merge, Argo CD runs the migration Job first; the new API pods start only if it succeeds.
 
