@@ -45,7 +45,7 @@ Environments are `local` (k3d) now and `dev` (the AWS lab) later. A new environm
 
 ## Run the local environment
 
-Prerequisites: Docker, k3d, kubectl, sops, age, and yq (all available through winget on Windows), and the age private key. `SOPS_AGE_KEY_FILE` points to the key; on Windows the default is `%AppData%\sops\age\keys.txt`.
+Prerequisites: Docker, k3d, kubectl, sops, age, and yq (all available through winget on Windows), and the age private key. `SOPS_AGE_KEY_FILE` points to the key; the default is `~/.config/sops/age/keys.txt` on Linux and `%AppData%\sops\age\keys.txt` on Windows.
 
 ```bash
 # Create the cluster and bootstrap Argo CD with the age key
