@@ -65,9 +65,13 @@ for dir in "${entry_points[@]}"; do
     fail "$name: Secret $secret is committed unencrypted"
   done < <(yq -N 'select(.kind == "Secret") | .metadata.name' "$rendered")
 
-  while IFS='|' read -r container image req_cpu req_mem lim_cpu lim_mem; do
+  # Every container: a pinned image, requests and limits, and least privilege
+  # (it may not run as root or write to its image's files). A container's
+  # runAsNonRoot overrides the pod's, as the kubelet applies them.
+  while IFS='|' read -r workload container image req_cpu req_mem lim_cpu lim_mem \
+    container_sets_non_root container_non_root pod_non_root read_only; do
     # yq prints an empty line for each document without containers.
-    [ -z "$container$image" ] && continue
+    [ -z "$workload$container" ] && continue
     tag="${image##*/}"
     if [[ "$tag" != *@sha256:* && ( "$tag" != *:* || "$tag" == *:latest ) ]]; then
       fail "$name: container $container uses $image, which is not pinned to a tag or digest"
@@ -75,11 +79,23 @@ for dir in "${entry_points[@]}"; do
     if [[ -z "$req_cpu" || -z "$req_mem" || -z "$lim_cpu" || -z "$lim_mem" ]]; then
       fail "$name: container $container needs CPU and memory requests and limits"
     fi
-  done < <(yq -N '.. | select(tag == "!!map" and has("containers"))
+    non_root="$pod_non_root"
+    [ "$container_sets_non_root" = true ] && non_root="$container_non_root"
+    if [ "$non_root" != true ]; then
+      fail "$name: $workload, container $container may run as root: set runAsNonRoot: true"
+    fi
+    if [ "$read_only" != true ]; then
+      fail "$name: $workload, container $container can write to its root filesystem: set readOnlyRootFilesystem: true"
+    fi
+  done < <(yq -N '. as $doc | .. | select(tag == "!!map" and has("containers"))
+    | (.securityContext.runAsNonRoot == true) as $pod_non_root
     | (.containers + (.initContainers // []))[]
-    | [.name, .image,
+    | [$doc.kind + "/" + $doc.metadata.name, .name, .image,
        .resources.requests.cpu // "", .resources.requests.memory // "",
-       .resources.limits.cpu // "", .resources.limits.memory // ""]
+       .resources.limits.cpu // "", .resources.limits.memory // "",
+       .securityContext.runAsNonRoot != null,
+       .securityContext.runAsNonRoot == true, $pod_non_root,
+       .securityContext.readOnlyRootFilesystem == true]
     | join("|")' "$rendered")
 
   # Prometheus configuration and the rule files next to it are checked by

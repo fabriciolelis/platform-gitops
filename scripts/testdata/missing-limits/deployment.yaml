@@ -11,6 +11,10 @@ spec:
       labels:
         app: demo
     spec:
+      securityContext:
+        runAsNonRoot: true
       containers:
         - name: demo
           image: ghcr.io/example/demo:1.0.0
+          securityContext:
+            readOnlyRootFilesystem: true
