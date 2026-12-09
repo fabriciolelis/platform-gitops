@@ -31,5 +31,7 @@ expect missing-limits "needs CPU and memory requests and limits"
 expect invalid-prometheus-config "has an invalid Prometheus configuration"
 expect invalid-prometheus-rule "has an invalid Prometheus configuration"
 expect failing-rule-test "has failing Prometheus rule tests"
+expect run-as-root "Deployment/demo, container demo may run as root: set runAsNonRoot: true"
+expect writable-root-filesystem "CronJob/demo, container setup can write to its root filesystem: set readOnlyRootFilesystem: true"
 
 exit "$status"
