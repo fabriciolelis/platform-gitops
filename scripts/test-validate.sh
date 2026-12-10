@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that validate.sh accepts valid desired state and rejects each rule,
-# for the right reason, using the cases in scripts/testdata.
+# for the right reason only, using the cases in scripts/testdata.
 set -uo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -10,12 +10,19 @@ status=0
 expect() {
   output="$("$here/validate.sh" "$here/testdata/$1" 2>&1)"
   result=$?
+  # A case fails for one reason only: every FAIL: line must carry the expected
+  # message. Promtool output printed before a FAIL: line does not count.
+  unexpected="$(grep '^FAIL: ' <<< "$output" | grep -vF "$2")"
   if [ "$2" = valid ] && [ "$result" -eq 0 ]; then
     echo "ok   $1"
-  elif [ "$2" != valid ] && [ "$result" -ne 0 ] && grep -qF "$2" <<< "$output"; then
+  elif [ "$2" != valid ] && [ "$result" -ne 0 ] && grep -qF "$2" <<< "$output" \
+    && [ -z "$unexpected" ]; then
     echo "ok   $1"
   else
     echo "FAIL $1: expected \"$2\""
+    if [ "$2" != valid ] && [ -n "$unexpected" ]; then
+      echo "$unexpected" | sed 's/^/     unexpected: /'
+    fi
     echo "$output" | sed 's/^/     /'
     status=1
   fi

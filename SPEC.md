@@ -306,8 +306,9 @@ separately that every `*.enc.yaml` carries SOPS metadata, and with yq that no
 Secret is committed in plaintext, no image lacks a tag or digest (or uses
 `latest`), and every container has CPU and memory requests and limits,
 `runAsNonRoot: true` (its own or, when it sets none, the pod's) and
-`readOnlyRootFilesystem: true`. `scripts/test-validate.sh` proves each rule fails for the right reason. Policy
-tools such as conftest wait until there are more rules.
+`readOnlyRootFilesystem: true`. `scripts/test-validate.sh` proves each rule
+fails for the right reason, and for that reason only. Policy tools such as
+conftest wait until there are more rules.
 
 **Secrets:** the maintainer generates the age key pair and keeps the private key
 in a password manager as its backup. Only the public key is shared; secrets are
