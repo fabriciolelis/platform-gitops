@@ -201,7 +201,7 @@ one-line reasons on stderr with exit code 1 for CLI failures.
 | Level | What | Where |
 | --- | --- | --- |
 | Unit (API) | `current` resolves to the UTC year, tested with an injected or patched clock; argument errors are unchanged; `/ready` returns 200 on a healthy database and 503 quickly on an unreachable one | `formula-insights-api/tests/` (pytest), in existing CI |
-| Static (GitOps) | Every overlay renders; the rendered output passes kubeconform with strict schemas for the cluster's Kubernetes version; every `Secret` in Git is SOPS-encrypted; no image uses `latest` or lacks a tag; every container has requests and limits, runs with `runAsNonRoot` (its own or the pod's) and has a read-only root filesystem | `scripts/validate.sh` in GitHub Actions, without the age key |
+| Static (GitOps) | Every overlay renders; the rendered output passes kubeconform with strict schemas for the cluster's Kubernetes version; every `Secret` in Git is SOPS-encrypted; no image uses `latest` or lacks a tag; every container has requests and limits, runs with `runAsNonRoot` (its own or the pod's) and has a read-only root filesystem; every Prometheus configuration passes `promtool check config`, and every rule test file passes `promtool test rules` | `scripts/validate.sh` in GitHub Actions, without the age key |
 | End to end (manual) | The Success criteria below, run on a fresh k3d cluster, with the output saved as Sprint 3 review evidence | Local machine |
 
 CI for this repository has no cluster and no age key. The KSOPS generator
@@ -306,7 +306,10 @@ separately that every `*.enc.yaml` carries SOPS metadata, and with yq that no
 Secret is committed in plaintext, no image lacks a tag or digest (or uses
 `latest`), and every container has CPU and memory requests and limits,
 `runAsNonRoot: true` (its own or, when it sets none, the pod's) and
-`readOnlyRootFilesystem: true`. `scripts/test-validate.sh` proves each rule
+`readOnlyRootFilesystem: true`. With promtool it checks each rendered
+`prometheus.yml`, as Prometheus would load it from the mounted ConfigMap
+(`promtool check config`), and runs every `*.test.yml` rule test
+(`promtool test rules`). `scripts/test-validate.sh` proves each rule
 fails for the right reason, and for that reason only. Policy tools such as
 conftest wait until there are more rules.
 
