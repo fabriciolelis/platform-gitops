@@ -2,6 +2,10 @@
 
 Before committing manifest or script changes, run `scripts/test-validate.sh` and `scripts/validate.sh` in Bash. If kustomize, kubeconform, yq, or promtool is missing, install the pinned versions with `scripts/install-tools.sh ~/.local/bin`.
 
+## Reviewing changes
+
+When reviewing a change, check it against `CODING_STANDARDS.md`.
+
 ## Agent skills
 
 ### Issue tracker
