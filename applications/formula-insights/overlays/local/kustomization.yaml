@@ -8,4 +8,4 @@ resources:
 # and the importer always run the same version.
 images:
   - name: ghcr.io/fabriciolelis/formula-insights-api
-    newTag: f317382b3b48fc0c54c29e20cc6474c05e5639e8
+    newTag: ba0b7dca097fc7d0f8b8fa217127f16ced28896e
