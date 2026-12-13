@@ -37,6 +37,7 @@ applications/
   formula-insights/             # migration hook, API, daily importer
   monitoring/                   # Prometheus, kube-state-metrics, blackbox exporter
 scripts/
+  promote.sh                    # opens the promotion pull request for local
   validate.sh                   # what CI runs, without a cluster or the age key
   test-validate.sh              # proves each validation rule
 ```
@@ -73,7 +74,16 @@ A rebuilt cluster loads the same age key, so no secret is re-encrypted.
 
 ## Common tasks
 
-**Promote a new image.** In a pull request, change `newTag` in `applications/formula-insights/overlays/local/kustomization.yaml` to the full commit SHA of a published image, and paste the output of:
+**Promote a new image.** Run, from a clean `main` that is up to date with origin:
+
+```bash
+scripts/promote.sh --dry-run   # prints the change and the body only
+scripts/promote.sh --refs "Refs fabriciolelis/formula-insights-api#<issue>, fabriciolelis/platform-docs#<issue>."
+```
+
+It takes the latest push to `formula-insights-api` `main` whose API checks run succeeded (or the full commit SHA you pass), refuses an image that is not newer than the running one or whose provenance does not verify, and opens the pull request described below, listing the commits and any new migrations. It never merges. It needs `gh`, `jq` and `yq`.
+
+By hand, the pull request is the same: change `newTag` in `applications/formula-insights/overlays/local/kustomization.yaml` to the full commit SHA of a published image, and paste the output of:
 
 ```bash
 gh attestation verify oci://ghcr.io/fabriciolelis/formula-insights-api:<commit-sha> --owner fabriciolelis --format json \
