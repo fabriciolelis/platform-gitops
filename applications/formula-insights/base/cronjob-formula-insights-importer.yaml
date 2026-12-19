@@ -1,6 +1,6 @@
-# The daily import of the current season (ADR-006). The importer never retries
-# on its own: backoffLimit is the job-level retry, and the deadline is the
-# 30-minute refresh SLO.
+# The daily import of the current season (ADR-006). The importer retries only
+# rate-limited (429) requests; backoffLimit is the job-level retry for any other
+# failure, and the deadline is the 30-minute refresh SLO.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
