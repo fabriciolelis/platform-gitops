@@ -26,6 +26,10 @@ When set to `yes`, PRs run through the same labels and states as issues, using t
 
 GitHub shares one number space across issues and PRs, so a bare `#42` may be either: resolve with `gh pr view 42` and fall back to `gh issue view 42`.
 
+## Before merging a pull request that closes an issue
+
+Check for an earlier pull request for the same issue: `gh pr list --state all --search "<number>"`. Review the earliest one first; if a later one is merged instead, tell the earlier author why.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a GitHub issue.
