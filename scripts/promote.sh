@@ -82,9 +82,12 @@ provenance="$(gh attestation verify "oci://$image:$sha" --owner fabriciolelis --
 grep -qxF "signer:    $signer" <<< "$provenance" || die "$short was not signed by api-checks.yml on main"
 grep -qxF "commit:    $sha" <<< "$provenance" || die "the attestation is for another commit"
 
+# Without the merge commits, which repeat the commits they merge. A bare #N
+# would link to this repository, so name the API's.
 commits="$(jq -r --arg repo "$api_repo" '.commits[]
+  | select(.parents | length < 2)
   | .commit.message | split("\n")[0]
-  | "- " + gsub("\\(#(?<n>[0-9]+)\\)"; "(\($repo)#\(.n))")' <<< "$compare")"
+  | "- " + gsub("(?<![\\w-])#(?<n>[0-9]+)"; "\($repo)#\(.n)")' <<< "$compare")"
 migrations="$(jq -r '[.files[].filename | select(startswith("migrations/versions/"))] | .[]' <<< "$compare")"
 if [ -n "$migrations" ]; then
   # shellcheck disable=SC2016 # the backticks are Markdown, not a substitution

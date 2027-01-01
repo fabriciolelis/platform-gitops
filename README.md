@@ -38,6 +38,7 @@ applications/
   monitoring/                   # Prometheus, kube-state-metrics, blackbox exporter
 scripts/
   promote.sh                    # opens the promotion pull request for local
+  test-promote.sh               # checks the commit list of that pull request
   validate.sh                   # what CI runs, without a cluster or the age key
   test-validate.sh              # proves each validation rule
 ```
