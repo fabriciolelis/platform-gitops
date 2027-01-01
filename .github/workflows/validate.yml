@@ -28,5 +28,8 @@ jobs:
       - name: Test the validation rules
         run: scripts/test-validate.sh
 
+      - name: Test the promotion script
+        run: scripts/test-promote.sh
+
       - name: Validate desired state
         run: scripts/validate.sh
